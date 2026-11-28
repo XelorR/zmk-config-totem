@@ -32,6 +32,24 @@ This does not fetch dependencies:
 If `zmk/app/CMakeLists.txt` is missing, the dependencies have not been fetched
 yet.
 
+The script also verifies that the Python environment used by west can import
+`elftools`, `yaml`, and `pykwalify`, and it restores tracked files that were
+deleted from the `zephyr` or `zmk` checkout (a common cause of CMake/Kconfig
+errors such as `drivers/sensor/nordic/temp/Kconfig not found`).
+
+## West Discovery
+
+`west` may be installed outside your `PATH` (for example in
+`~/.local/bin`), and `$HOME` can differ from the account that owns the
+workspace. The script therefore looks for west in this order:
+
+1. `$WEST`
+2. `.venv-zmk/bin/west`
+3. `west` on `PATH`
+4. `$HOME/.local/bin/west`
+
+If none exist, create the local environment with `--python-deps`.
+
 ## Later, With Better Connectivity
 
 Fetch ZMK and its Zephyr/module dependencies:
@@ -123,6 +141,10 @@ Then run:
   builds successfully here.
 - Build outputs are ignored by git: `.west/`, `zmk/`, `zephyr/`, `modules/`,
   `tools/`, `build/`, `firmware/`, and `.venv-zmk/`.
+- `.venv-zmk` is a self-contained west + Zephyr Python environment created by
+  `--python-deps`; it includes `pyelftools`, which some Zephyr build steps
+  require. The script prefers its `west` so builds do not depend on a
+  system-wide `PATH`, `HOME`, or pipx install.
 - Your root `config/totem.keymap` is the active user keymap for local ZMK
   builds. The shield-local `config/boards/shields/totem/totem.keymap` appears
   to be an older/default keymap.
